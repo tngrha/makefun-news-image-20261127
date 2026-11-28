@@ -1,7 +1,8 @@
 # Friday 27 November 2026 — The Day in World News
 
-[![make.fun](https://make.fun/badge.svg)](https://make.fun/bounty/news-image-20261127)
-[![competition](https://img.shields.io/badge/make.fun-news--image--20261127-red)](https://make.fun/bounty/news-image-20261127)
+[![make.fun · news-image-20261127](https://make.fun/badge/news-image-20261127.svg)](https://make.fun/bounty/news-image-20261127?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261127)
+[![rank](https://make.fun/badge/news-image-20261127/tngrha/makefun-news-image-20261127/rank.svg)](https://make.fun/bounty/news-image-20261127/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261127)
+[![reward](https://make.fun/badge/news-image-20261127/tngrha/makefun-news-image-20261127/reward.svg)](https://make.fun/bounty/news-image-20261127?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261127)
 
 A broadsheet front page summing up Friday 27 November 2026 in one image:
 **52 verified stories, 7 regions, 17 fields** — 4 hero panels, 12 illustrated
