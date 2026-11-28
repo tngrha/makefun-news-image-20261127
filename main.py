@@ -321,13 +321,10 @@ def _glyph_mask(ch, scale):
     mh = int(uh * scale * _SS) + 2
     grid = [[0.0] * mw for _ in range(mh)]
     if strokes:
-        sw = max(0.9, 0.115 * 10 * scale * 0.62)  # stroke width in px at 1x
-        # stroke width in units: ~1.15 units at cap 10 -> px = 1.15*scale
-        swu = 1.15
-        r = swu * scale * _SS / 2.0
+        # Didone contrast: vertical stems thick, horizontals thin, diagonals
+        # medium (stroke width in font units; cap height is 10 units).
         step = 0.18
         for pts, serif in strokes:
-            # expand serif ticks
             segs = []
             for a, b in zip(pts, pts[1:]):
                 segs.append((a, b))
@@ -335,12 +332,24 @@ def _glyph_mask(ch, scale):
                 for (sx, sy) in (pts[0], pts[-1]):
                     segs.append(((sx - 1.1, sy), (sx + 1.1, sy)))
             for (ax, ay), (bx, by) in segs:
-                length = ((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5
+                dx = bx - ax
+                dy = by - ay
+                length = (dx * dx + dy * dy) ** 0.5
+                if length < 0.01:
+                    swu = 1.0
+                elif abs(dx) < 0.15 * length:
+                    swu = 1.45  # vertical stem: thick
+                elif abs(dy) < 0.15 * length:
+                    # horizontal: thin, but never below ~0.9 px at small sizes
+                    swu = max(0.62, 0.9 / scale)
+                else:
+                    swu = 1.05  # diagonal: medium
+                r = swu * scale * _SS / 2.0
                 n = max(1, int(length / step) + 1)
                 for k in range(n + 1):
                     t = k / n
-                    cx = (ax + (bx - ax) * t + 1.0) * scale * _SS
-                    cy = (ay + (by - ay) * t + 1.0) * scale * _SS
+                    cx = (ax + dx * t + 1.0) * scale * _SS
+                    cy = (ay + dy * t + 1.0) * scale * _SS
                     x0 = int(cx - r - 1)
                     x1 = int(cx + r + 2)
                     y0 = int(cy - r - 1)
@@ -444,52 +453,52 @@ def draw_para(x, y, s, scale, color, maxw, leading=None, max_lines=None):
 
 HEROES = [
     ("EUROPE · BRUSSELS", "EU summit ends with no deal on Ukraine's EUR 45bn loan",
-     "24 of 27 back the loan; Czechia, Hungary, Slovakia hold out. Decided 17-18 Dec.", "parliament", (4.35, 50.85)),
+     "24 of 27 back the loan; Czechia, Hungary, Slovakia hold out. Decided 17-18 Dec.", "parliament", (4.35, 50.85), "AP"),
     ("MIDDLE EAST · HORMUZ", "Tankers hit near Oman as oil jumps past $97",
-     "Iran says two tankers hit by mines off Khasab; Houthis hit Aramco's Jazan refinery.", "flame", (56.25, 26.2)),
+     "Iran says two tankers hit by mines off Khasab; Houthis hit Aramco's Jazan refinery.", "flame", (56.25, 26.2), "REUTERS"),
     ("UKRAINE · WAR", "Russia fires 155 drones at Ukraine overnight",
-     "Air defences down 110; 27 sites hit, one killed. Estonia scrambles NATO jets.", "drone", (30.5, 50.45)),
+     "Air defences down 110; 27 sites hit, one killed. Estonia scrambles NATO jets.", "drone", (30.5, 50.45), "KYIV POST"),
     ("HEALTH · CONGO", "Congo Ebola cases pass 12,000 as fighting blocks medics",
-     "12,021 cases, 5,904 deaths, ministry says; fighting in Ituri blocks medics.", "virus", (30.0, 1.8)),
+     "12,021 cases, 5,904 deaths, ministry says; fighting in Ituri blocks medics.", "virus", (30.0, 1.8), "AL JAZEERA"),
 ]
 
 PANELS = [
     ("NORTH AMERICA · CYBER", "Hackers breach US Air Force Cloud One",
      "Reuters: intruders got into the service's main cloud during an upgrade; "
-     "whether data was stolen is unconfirmed.", "cloud", (-77.0, 38.9)),
+     "whether data was stolen is unconfirmed.", "cloud", (-77.0, 38.9), "REUTERS"),
     ("OCEANIA · ELECTION", "New Zealand hung parliament: coalition 65 of 130",
      "The official count leaves Luxon one seat short of a majority; the "
-     "7-seat Opportunity Party is now kingmaker.", "ballot", (174.8, -41.3)),
+     "7-seat Opportunity Party is now kingmaker.", "ballot", (174.8, -41.3), "OFFICIAL"),
     ("MIDDLE EAST · GAZA", "Israeli strikes kill 10 in Gaza in a day",
      "Hospital officials say senior Hamas figure Khaled Abu Nada was among "
-     "the dead in Deir al-Balah.", "blast", (34.45, 31.5)),
+     "the dead in Deir al-Balah.", "blast", (34.45, 31.5), "HOSPITALS"),
     ("EUROPE · SPAIN", "Spain votes Sunday as the campaign ends",
      "Sanchez and Feijoo make their final appeals; housing, migration and "
-     "the economy dominate the race.", "check", (-3.7, 40.4)),
+     "the economy dominate the race.", "check", (-3.7, 40.4), "REPORTED"),
     ("NORTH AMERICA · WEATHER", "Thanksgiving storms cut power to about 1m in US",
      "Hundreds of thousands of homes were dark at the peak as severe weather "
-     "hit the holiday across the country.", "storm", (-95.0, 39.0)),
+     "hit the holiday across the country.", "storm", (-95.0, 39.0), "REPORTED"),
     ("MARKETS · RETAIL", "Black Friday opens as Amazon staff strike in 20+ nations",
      "Shoppers hunt deals amid cost-of-living strain while workers protest "
-     "conditions on the year's busiest day.", "bag", (-74.0, 40.7)),
+     "conditions on the year's busiest day.", "bag", (-74.0, 40.7), "REPORTED"),
     ("AFRICA · JUSTICE", "Kenya cult leader guilty over 123 deaths",
      "A court convicts Paul Mackenzie of manslaughter in the starvation-cult "
-     "case, one of the deadliest of its kind.", "scales", (36.8, -1.3)),
+     "case, one of the deadliest of its kind.", "scales", (36.8, -1.3), "OKAYAFRICA"),
     ("AFRICA · CONGO", "Uganda to pull troops from Lubero in two weeks",
      "The army says it will hand the eastern Congo town to Congolese forces "
-     "after a row over its commander's remarks.", "arrow", (29.2, -0.9)),
+     "after a row over its commander's remarks.", "arrow", (29.2, -0.9), "OKAYAFRICA"),
     ("AFRICA · HEALTH", "Uganda starts Africa's first mRNA Ebola vaccine trial",
      "A Bundibugyo jab trial with Moderna begins as Congo's outbreak passes "
-     "12,000 confirmed cases.", "cross", (32.6, 0.3)),
+     "12,000 confirmed cases.", "cross", (32.6, 0.3), "MODERNA"),
     ("SPACE · NASA", "NASA to fly first space crop chamber to ISS",
      "The NG-25 cargo mission, launching Sun 29 Nov, tests growing food "
-     "for future Moon and Mars crews.", "rocket", (-80.6, 28.4)),
+     "for future Moon and Mars crews.", "rocket", (-80.6, 28.4), "NASA"),
     ("SPACE · MERCURY", "BepiColombo limps into Mercury orbit after glitch",
      "ESA: the burn stopped after 28 of 37 minutes; the probe circles every "
-     "75 hours, not the planned 58.", "planet", None),
+     "75 hours, not the planned 58.", "planet", None, "ESA"),
     ("SPORT · FOOTBALL", "Real Madrid hit PSV 5-1; Forest stun Chelsea",
      "Champions League: City draw 2-2 at Napoli. Gibbs-White scores twice "
-     "in Nottingham Forest's win.", "ball", (-0.1, 51.5)),
+     "in Nottingham Forest's win.", "ball", (-0.1, 51.5), "REPORTED"),
 ]
 
 # (region, text) — briefs, grouped for 3 columns (see layout).
@@ -750,12 +759,12 @@ def draw():
     # ---- heroes ----
     hx = [8, 262, 516, 770]
     hw = 246
-    for i, (tag, head, dek, ic, _loc) in enumerate(HEROES):
+    for i, (tag, head, dek, ic, _loc, vsrc) in enumerate(HEROES):
         x = hx[i]
         y = 108
         badge(x, y, i + 1, 20)
         icon(ic, x + hw - 36, y - 2, 36, RED)
-        draw_text(x + 26, y + 3, tag, 0.8, RED)
+        draw_text(x + 26, y + 3, tag + "  ·  " + vsrc, 0.8, RED)
         y2 = draw_para(x, y + 26, head, 1.4, INK, hw - 42, leading=18)
         draw_para(x, y2 + 2, dek, 0.95, GREY, hw, leading=12.5, max_lines=3)
         if i < 3:
@@ -786,11 +795,11 @@ def draw():
     px0, py0 = 340, 256
     pcw, pch = 336, 62
     for j in range(6):
-        tag, head, dek, _ic, _loc = PANELS[j]
+        tag, head, dek, _ic, _loc, vsrc = PANELS[j]
         x = px0 + (j % 2) * (pcw + 6)
         y = py0 + (j // 2) * (pch + 4)
         badge(x, y, 5 + j, 18)
-        draw_text(x + 24, y + 2, tag, 0.8, RED)
+        draw_text(x + 24, y + 2, tag + "  ·  " + vsrc, 0.8, RED)
         y2 = draw_para(x, y + 20, head, 1.12, INK, pcw - 24, leading=14.5)
         draw_text(x, y2 + 1, truncate(dek, 0.9, pcw), 0.9, GREY)
         if j % 2 == 0:
@@ -800,11 +809,11 @@ def draw():
     px0, py0 = 8, 456
     pcw, pch = 330, 54
     for j in range(6, 12):
-        tag, head, dek, _ic, _loc = PANELS[j]
+        tag, head, dek, _ic, _loc, vsrc = PANELS[j]
         x = px0 + (j - 6) % 3 * (pcw + 6)
         y = py0 + (j - 6) // 3 * (pch + 4)
         badge(x, y, 5 + j, 18)
-        draw_text(x + 24, y + 2, tag, 0.8, RED)
+        draw_text(x + 24, y + 2, tag + "  ·  " + vsrc, 0.8, RED)
         draw_para(x, y + 20, head, 1.1, INK, pcw - 24, leading=14)
         if (j - 6) % 3 < 2:
             vline(x + pcw + 3, y, pch, LIGHTGREY)
